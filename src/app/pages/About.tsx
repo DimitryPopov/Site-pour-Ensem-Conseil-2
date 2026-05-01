@@ -279,7 +279,7 @@ export default function About() {
             </div>
             <div className="aspect-video rounded-lg overflow-hidden shadow-lg">
               <ImageWithFallback
-                src="https://www.google.com/maps/place/Bibliothèque+universitaire+Ingénieurs+Brabois,+Nancy/@48.651747,6.148547,3a,75y,90t/data=!3m8!1e2!3m6!1sCIHM0ogKEICAgICRntWbHA!2e10!3e12!6shttps:%2F%2Flh3.googleusercontent.com%2Fgps-cs-s%2FAPNQkAGLaQBCxmknRFJdJUFmM0lHOGERnRIHGlBqXjn91n9cgbFx00GVW5FQzD1PueqbpC6-prgY_NepcfwmBJsIn1iuYFVils46U68jvZvB6pImj6CyvT796C-1nMouD1x4yF4fjtC4%3Dw190-h86-k-no!7i3264!8i1470!4m10!1m2!2m1!1s2+Avenue+de+la+For+t+de+Haye,+54500+Vand+uvre-l+s-Nancy!3m6!1s0x4794a20debaf9bab:0xdb2fa33c0b7e2e74!8m2!3d48.651747!4d6.148547!10e5!16s%2Fg%2F12ls3v7vc?entry=ttu&g_ep=EgoyMDI2MDQyOC4wIKXMDSoASAFQAw%3D%3D#"
+                src="https://lh3.googleusercontent.com/gps-cs-s/APNQkAGLaQBCxmknRFJdJUFmM0lHOGERnRIHGlBqXjn91n9cgbFx00GVW5FQzD1PueqbpC6-prgY_NepcfwmBJsIn1iuYFVils46U68jvZvB6pImj6CyvT796C-1nMouD1x4yF4fjtC4=w532-h240-k-no"
                 alt="Professional presentation"
                 className="w-full h-full object-cover"
               />
