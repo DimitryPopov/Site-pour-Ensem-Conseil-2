@@ -92,7 +92,7 @@ export default function About() {
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             <div className="aspect-video rounded-lg overflow-hidden shadow-lg">
               <ImageWithFallback
-                src="https://images.unsplash.com/photo-1748346918817-0b1b6b2f9bab?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxtb2Rlcm4lMjBvZmZpY2UlMjB0ZWFtd29ya3xlbnwxfHx8fDE3NzIyODkwODZ8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral"
+                src="https://ensem.univ-lorraine.fr/wp-content/uploads/2025/01/urbanloop-copie.webp"
                 alt="Team collaboration"
                 className="w-full h-full object-cover"
               />
@@ -279,7 +279,7 @@ export default function About() {
             </div>
             <div className="aspect-video rounded-lg overflow-hidden shadow-lg">
               <ImageWithFallback
-                src="https://images.unsplash.com/photo-1758691736764-2a88e313b1f2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxwcm9mZXNzaW9uYWwlMjBwcmVzZW50YXRpb24lMjBidXNpbmVzc3xlbnwxfHx8fDE3NzI0MTAxNzZ8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral"
+                src="https://www.google.com/maps/place/Bibliothèque+universitaire+Ingénieurs+Brabois,+Nancy/@48.651747,6.148547,3a,75y,90t/data=!3m8!1e2!3m6!1sCIHM0ogKEICAgICRntWbHA!2e10!3e12!6shttps:%2F%2Flh3.googleusercontent.com%2Fgps-cs-s%2FAPNQkAGLaQBCxmknRFJdJUFmM0lHOGERnRIHGlBqXjn91n9cgbFx00GVW5FQzD1PueqbpC6-prgY_NepcfwmBJsIn1iuYFVils46U68jvZvB6pImj6CyvT796C-1nMouD1x4yF4fjtC4%3Dw190-h86-k-no!7i3264!8i1470!4m10!1m2!2m1!1s2+Avenue+de+la+For+t+de+Haye,+54500+Vand+uvre-l+s-Nancy!3m6!1s0x4794a20debaf9bab:0xdb2fa33c0b7e2e74!8m2!3d48.651747!4d6.148547!10e5!16s%2Fg%2F12ls3v7vc?entry=ttu&g_ep=EgoyMDI2MDQyOC4wIKXMDSoASAFQAw%3D%3D#"
                 alt="Professional presentation"
                 className="w-full h-full object-cover"
               />
