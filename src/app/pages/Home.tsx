@@ -67,7 +67,7 @@ export default function Home() {
             <div className="relative">
               <div className="aspect-video rounded-lg overflow-hidden shadow-2xl">
                 <ImageWithFallback
-                  src="Site pour Ensem Conseil-2/Capture d’écran 2026-05-01 à 15.03.58.jpeg"
+                  src="https://encrypted-tbn0.gstatic.com/licensed-image?q=tbn:ANd9GcSjsMn1gCnS5I2oYzJktdV3YwEpuDJtmOkU4qIucEx7hMtFB6uMelgHWirghh0DXk6Y7dxZgusmI3hqVrOgpunba4c&s=19"
                   alt="Business consulting team"
                   className="w-full h-full object-cover"
                 />
