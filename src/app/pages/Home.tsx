@@ -65,13 +65,12 @@ export default function Home() {
               </div>
             </div>
             <div className="relative">
-             <div className="aspect-video rounded-lg overflow-hidden shadow-2xl">
-                  <ImageWithFallback
-                    src="/images/capture-ensem-conseil.jpeg"
-                    alt="Business consulting team"
-                    className="w-full h-full object-cover"
-                  />
-                </div>
+              <div className="aspect-video rounded-lg overflow-hidden shadow-2xl">
+                <ImageWithFallback
+                  src="Site pour Ensem Conseil-2/Capture d’écran 2026-05-01 à 15.03.58.jpeg"
+                  alt="Business consulting team"
+                  className="w-full h-full object-cover"
+                />
               </div>
             </div>
           </div>
