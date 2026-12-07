@@ -101,6 +101,7 @@ export function Footer() {
             ))}
           </ul>
           <p className="text-gray-300">Copyright © ENSEM Conseil {new Date().getFullYear()} - Tous droits réservés</p>
+          <p className="text-xs text-gray-400">Site réalisé par Dimitry Popov</p>
         </div>
       </div>
     </footer>
