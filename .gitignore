@@ -4,7 +4,11 @@ node_modules/
 # Site construit par `npm run build`
 dist/
 
-# Base SQLite des demandes de contact : données personnelles, jamais dans git
+# État local de Cloudflare (dont la base D1 locale et ses données personnelles) : jamais dans git
+.wrangler/
+.dev.vars
+
+# Ancienne base SQLite locale (avant le passage à Cloudflare)
 data/
 
 # Variables d'environnement locales

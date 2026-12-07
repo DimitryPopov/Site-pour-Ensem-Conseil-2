@@ -1,4 +1,4 @@
-/** Vérification des demandes reçues par l'API, avant leur enregistrement en base. */
+/** Vérification des demandes reçues par le Worker, avant leur enregistrement en base. */
 
 // Contrôle volontairement simple : quelque chose, un @, quelque chose, un point, quelque chose.
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

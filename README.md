@@ -1,8 +1,8 @@
 # Site ENSEM Conseil
 
-Site vitrine d'ENSEM Conseil. L'interface est écrite avec React, Vite et Tailwind CSS.
-Un petit serveur Node (Express) enregistre les demandes du formulaire de contact dans une
-base SQLite.
+Site vitrine d'ENSEM Conseil, hébergé sur Cloudflare. L'interface est écrite avec React, Vite
+et Tailwind CSS. Un Worker Cloudflare enregistre les demandes du formulaire de contact dans
+une base D1 (le SQLite hébergé de Cloudflare).
 
 Le dépôt vient d'un export Figma Make
 ([maquette d'origine](https://www.figma.com/design/On0CZRc2Ebf70jjaTsQhUe/Site-pour-Ensem-Conseil)).
@@ -11,9 +11,8 @@ modifications.
 
 ## Prérequis
 
-Node.js 22.13 ou plus récent. La commande `node -v` affiche la version installée.
-Le serveur utilise le module SQLite intégré à Node, absent des versions plus anciennes :
-sur une version trop ancienne, `npm install` se termine par un message d'erreur qui le rappelle.
+- Node.js 22.12 ou plus récent (`node -v` affiche la version installée).
+- Pour la mise en ligne : un accès au compte Cloudflare qui porte le site.
 
 ## Commandes
 
@@ -22,16 +21,19 @@ Toutes les commandes se lancent depuis la racine du projet.
 | Commande | Rôle |
 | --- | --- |
 | `npm install` | Télécharge les dépendances dans `node_modules/`. À faire une fois, puis à chaque changement de `package.json`. |
-| `npm run dev` | Lance le site en développement sur http://localhost:5173. La page se recharge à chaque modification et le formulaire enregistre réellement les demandes. |
-| `npm run build` | Construit la version optimisée du site dans `dist/`. |
-| `npm start` | Sert `dist/` et l'API sur http://localhost:3000. C'est la commande de production, à lancer après `npm run build`. |
+| `npm run dev` | Lance le site en développement sur http://localhost:5173. Le Worker et une base D1 locale tournent dans le même serveur : le formulaire enregistre réellement les demandes, sur la machine uniquement. |
+| `npm run build` | Construit le site et le Worker dans `dist/`. |
+| `npm run preview` | Sert la version construite en local, pour un dernier contrôle avant mise en ligne. |
+| `npm run deploy` | Construit puis met en ligne sur Cloudflare. |
 | `npm run typecheck` | Vérifie les types TypeScript, sans rien construire. |
-| `npm run list-requests` | Affiche dans le terminal les demandes reçues par le formulaire. |
+| `npm run list-requests` | Affiche les demandes de la base locale (celles reçues pendant `npm run dev`). |
+| `npm run list-requests:online` | Affiche les demandes de la base en ligne. |
 
 ## Organisation du code
 
 ```
 index.html                  Page HTML unique : titre, description, balises de partage
+wrangler.jsonc              Configuration Cloudflare : Worker, fichiers statiques, base D1, anti-spam
 public/                     Fichiers servis tels quels (favicon.svg, robots.txt)
 src/
   main.tsx                  Point d'entrée de l'interface
@@ -43,22 +45,18 @@ src/
     content/contactDetails.ts   Coordonnées affichées sur le site (source unique)
     services/contactRequests.ts Envoi du formulaire vers l'API
     theme/accents.ts        Couleurs d'accent sous forme de classes Tailwind
-server/
-  index.js                  Serveur de production : site construit + API
-  api.js                    Route POST /api/contact-requests
+worker/
+  index.js                  Worker : route POST /api/contact-requests
   validation.js             Contrôle des champs reçus
-  rate-limiter.js           Limite d'envois par adresse IP
-  database.js               Création de la table, insertion, lecture (SQLite)
-  list-requests.js          Script de `npm run list-requests`
-scripts/check-node-version.js   Contrôle de la version de Node, lancé par `npm install`
-data/demandes.sqlite        Base créée au premier lancement (jamais dans git)
+  database.js               Création de la table et insertion (D1)
+.wrangler/                  État local de Cloudflare, dont la base locale (jamais dans git)
 ```
 
 ## Formulaire de contact et base de données
 
 Le formulaire de la page Contact envoie la demande à `POST /api/contact-requests`.
-Le serveur contrôle les champs puis ajoute une ligne dans la table `contact_requests`
-du fichier `data/demandes.sqlite` :
+Le Worker contrôle les champs puis ajoute une ligne dans la table `contact_requests`
+de la base D1 `ensem-conseil-demandes` :
 
 | Colonne | Contenu |
 | --- | --- |
@@ -69,25 +67,26 @@ du fichier `data/demandes.sqlite` :
 | `message` | Message |
 | `created_at` | Date et heure de réception, en UTC |
 
-- **Lire les demandes** : `npm run list-requests`, ou ouvrir `data/demandes.sqlite` avec un
-  outil comme DB Browser for SQLite.
-- **Repartir d'une base vide** : arrêter le serveur puis supprimer le dossier `data/`.
-- **Protections** : longueur et format des champs contrôlés côté serveur, champ piège
-  invisible contre les robots, 10 demandes au plus par adresse IP toutes les 10 minutes.
-- **Confidentialité** : `data/` contient des données personnelles et reste hors de git
-  (voir `.gitignore`).
+Il existe deux bases distinctes, de même structure :
+
+- **la base locale**, dans `.wrangler/`, utilisée par `npm run dev` et `npm run preview` ;
+- **la base en ligne**, dans le compte Cloudflare, utilisée par le site déployé.
+
+La table est créée automatiquement à la première demande. Tant qu'aucune demande n'a été
+envoyée, la base locale ne contient donc pas encore de table et `npm run list-requests`
+répond « no such table ».
+
+- **Lire les demandes** : `npm run list-requests` (locale) ou `npm run list-requests:online`
+  (en ligne). La base en ligne se consulte aussi dans le tableau de bord Cloudflare,
+  rubrique D1.
+- **Vider la base locale** : arrêter `npm run dev` puis supprimer le dossier `.wrangler/`.
+- **Protections** : longueur et format des champs contrôlés par le Worker, champ piège
+  invisible contre les robots, 5 demandes au plus par minute et par adresse IP
+  (réglage `ratelimits` de `wrangler.jsonc`).
+- **Confidentialité** : `.wrangler/` contient des données personnelles et reste hors de git.
 
 C'est une base de démonstration : il n'y a ni interface d'administration ni notification
 par e-mail à la réception d'une demande.
-
-Le module `node:sqlite` est encore marqué « expérimental » par Node 22, qui affiche un
-avertissement à chaque chargement. Les scripts de `package.json` lancent donc Node avec
-l'option `--disable-warning=ExperimentalWarning`, qui masque cet avertissement. C'est aussi
-pour cela que `dev` et `build` appellent Vite par son fichier (`node_modules/vite/bin/vite.js`)
-plutôt que par la commande `vite`.
-
-En développement, l'API est branchée directement sur le serveur de Vite
-(voir `vite.config.ts`) : `npm run dev` suffit.
 
 ## Photos à fournir
 
@@ -140,31 +139,28 @@ Les pages se trouvent dans `src/app/pages/`, l'en-tête et le pied de page dans
 
 ## Mise en ligne
 
-Le formulaire a besoin du serveur Node : un hébergement purement statique ne suffit pas.
-Il faut un hébergeur qui exécute Node 22.13 ou plus récent et conserve le dossier `data/`
-entre deux déploiements (disque persistant).
-
-Sur le serveur d'hébergement :
+Le site est un Worker Cloudflare nommé `site-pour-ensem-conseil-2` : Cloudflare sert les fichiers
+construits et exécute le Worker pour les adresses `/api/...`.
 
 ```
-npm ci           # installe exactement les versions de package-lock.json
-npm run build    # construit dist/
-npm start        # lance le site et l'API
+npx wrangler login   # une seule fois : ouvre le navigateur pour autoriser l'accès au compte Cloudflare
+npm run deploy       # construit le site puis l'envoie sur Cloudflare
 ```
 
-Deux variables d'environnement règlent le serveur :
+La commande affiche l'adresse du site, de la forme
+`https://site-pour-ensem-conseil-2.<sous-domaine>.workers.dev`. Cette adresse est publique.
 
-- `PORT` : port d'écoute (3000 par défaut) ;
-- `DATABASE_PATH` : chemin du fichier SQLite (`data/demandes.sqlite` par défaut).
+Ce Worker est aussi relié au dépôt GitHub : chaque `git push` sur la branche `main` déclenche
+chez Cloudflare la même construction et la même mise en ligne, sans passer par le Mac.
 
-La plupart des hébergeurs placent un proxy devant le serveur : toutes les demandes semblent
-alors venir de la même adresse IP, et la limite de 10 demandes par 10 minutes s'applique à
-l'ensemble des visiteurs. Pour compter par visiteur, activer l'option Express `trust proxy`
-dans `server/index.js`, selon la documentation de l'hébergeur.
+La base D1 est rattachée à un compte Cloudflare par son identifiant (`database_id` dans
+`wrangler.jsonc`). Pour déployer depuis un autre compte, y créer une base avec
+`npx wrangler d1 create ensem-conseil-demandes` et reporter l'identifiant affiché.
 
 Avant l'ouverture au public :
 
 1. remplacer les contenus provisoires et les emplacements photo ;
-2. compléter les deux pages légales et supprimer leur bandeau d'avertissement ;
-3. une fois le nom de domaine choisi, ajouter un plan du site (`sitemap.xml`) et son
-   adresse dans `public/robots.txt`.
+2. compléter les deux pages légales (l'hébergeur est Cloudflare) et supprimer leur
+   bandeau d'avertissement ;
+3. brancher le nom de domaine dans le tableau de bord Cloudflare, puis ajouter un plan du
+   site (`sitemap.xml`) et son adresse dans `public/robots.txt`.
