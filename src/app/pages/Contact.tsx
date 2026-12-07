@@ -1,63 +1,78 @@
-import { useState } from "react";
-import { Mail, Phone, MapPin, Send, CheckCircle } from "lucide-react";
+import { useState, type ChangeEvent, type FormEvent } from "react";
+import { Link } from "react-router";
+import { Mail, Phone, MapPin, Send, CheckCircle, AlertCircle } from "lucide-react";
+import { contactDetails } from "../content/contactDetails";
+import { usePageTitle } from "../hooks/usePageTitle";
+import { submitContactRequest, type ContactRequestForm } from "../services/contactRequests";
+
+/** Étapes de l'envoi du formulaire : au repos, en cours, réussi, en échec. */
+type SubmissionStatus = "idle" | "submitting" | "success" | "error";
+
+const EMPTY_FORM: ContactRequestForm = {
+  name: "",
+  email: "",
+  company: "",
+  phone: "",
+  projectType: "",
+  message: "",
+  website: "",
+};
+
+// Apparence commune à tous les champs du formulaire.
+const FIELD_CLASS_NAME =
+  "w-full px-4 py-2 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-ec-blue focus:border-transparent";
 
 export default function Contact() {
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    company: "",
-    phone: "",
-    projectType: "",
-    message: "",
-  });
+  usePageTitle("Contact");
 
-  const [submitted, setSubmitted] = useState(false);
+  const [formData, setFormData] = useState<ContactRequestForm>(EMPTY_FORM);
+  const [status, setStatus] = useState<SubmissionStatus>("idle");
+  const [errorMessage, setErrorMessage] = useState("");
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    // Simuler l'envoi du formulaire
-    console.log("Form submitted:", formData);
-    setSubmitted(true);
-    setTimeout(() => {
-      setSubmitted(false);
-      setFormData({
-        name: "",
-        email: "",
-        company: "",
-        phone: "",
-        projectType: "",
-        message: "",
-      });
-    }, 3000);
+  /** Envoie la demande à l'API, qui l'enregistre en base de données. */
+  const handleSubmit = async (event: FormEvent) => {
+    event.preventDefault();
+    setStatus("submitting");
+    try {
+      await submitContactRequest(formData);
+      setFormData(EMPTY_FORM);
+      setStatus("success");
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : "L'envoi a échoué.");
+      setStatus("error");
+    }
   };
 
   const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+    event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
   ) => {
     setFormData({
       ...formData,
-      [e.target.name]: e.target.value,
+      [event.target.name]: event.target.value,
     });
   };
+
+  /** Réaffiche un formulaire vide après un envoi réussi. */
+  const startNewRequest = () => setStatus("idle");
 
   const contactInfo = [
     {
       icon: Mail,
       title: "Email",
-      content: "contact@ensem-conseil.fr",
-      link: "mailto:contact@ensem-conseil.fr",
+      content: contactDetails.email,
+      link: `mailto:${contactDetails.email}`,
     },
     {
       icon: Phone,
       title: "Téléphone",
-      content: "+33 3 83 59 55 55",
-      link: "tel:+33383595555",
+      content: contactDetails.phoneDisplay,
+      link: contactDetails.phoneLink,
     },
     {
       icon: MapPin,
       title: "Adresse",
-      content: "2 Avenue de la Forêt de Haye, 54500 Vandœuvre-lès-Nancy",
-      link: "https://maps.google.com/?q=2+Avenue+de+la+Forêt+de+Haye,+54500+Vandœuvre-lès-Nancy",
+      content: contactDetails.address,
+      link: contactDetails.mapLink,
     },
   ];
 
@@ -136,21 +151,42 @@ export default function Contact() {
                 les plus brefs délais pour discuter de vos besoins.
               </p>
 
-              {submitted ? (
-                <div className="bg-green-50 border border-green-200 rounded-lg p-6 flex items-start space-x-3">
-                  <CheckCircle className="h-6 w-6 text-green-600 flex-shrink-0 mt-0.5" />
+              {status === "success" ? (
+                <div role="status" className="bg-ec-green/10 border border-ec-green/30 rounded-lg p-6 flex items-start space-x-3">
+                  <CheckCircle className="h-6 w-6 text-ec-green flex-shrink-0 mt-0.5" />
                   <div>
-                    <h3 className="font-semibold text-green-900 mb-1">
+                    <h3 className="font-semibold text-ec-dark mb-1">
                       Message envoyé avec succès !
                     </h3>
-                    <p className="text-green-700 text-sm">
+                    <p className="text-ec-dark text-sm mb-4">
                       Nous avons bien reçu votre demande et nous vous répondrons dans les
                       48 heures.
                     </p>
+                    <button
+                      type="button"
+                      onClick={startNewRequest}
+                      className="text-sm font-semibold text-ec-blue underline underline-offset-2 hover:text-ec-dark"
+                    >
+                      Envoyer une autre demande
+                    </button>
                   </div>
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-6">
+                  {/* Champ piège contre les robots : invisible pour un visiteur, qui le laisse donc vide. */}
+                  <div className="hidden" aria-hidden="true">
+                    <label htmlFor="website">Site web (ne pas remplir)</label>
+                    <input
+                      type="text"
+                      id="website"
+                      name="website"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      value={formData.website}
+                      onChange={handleChange}
+                    />
+                  </div>
+
                   <div className="grid md:grid-cols-2 gap-6">
                     <div>
                       <label
@@ -163,12 +199,11 @@ export default function Contact() {
                         type="text"
                         id="name"
                         name="name"
+                        autoComplete="name"
                         required
                         value={formData.name}
                         onChange={handleChange}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:border-transparent outline-none"
-                        style={{ '&:focus': { '--tw-ring-color': '#2980B9' } }}
-                        onFocus={(e) => e.target.style.boxShadow = '0 0 0 2px #2980B9'}
+                        className={FIELD_CLASS_NAME}
                         placeholder="Jean Dupont"
                       />
                     </div>
@@ -184,12 +219,11 @@ export default function Contact() {
                         type="email"
                         id="email"
                         name="email"
+                        autoComplete="email"
                         required
                         value={formData.email}
                         onChange={handleChange}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:border-transparent outline-none"
-                        style={{ '&:focus': { '--tw-ring-color': '#2980B9' } }}
-                        onFocus={(e) => e.target.style.boxShadow = '0 0 0 2px #2980B9'}
+                        className={FIELD_CLASS_NAME}
                         placeholder="jean.dupont@example.com"
                       />
                     </div>
@@ -207,11 +241,10 @@ export default function Contact() {
                         type="text"
                         id="company"
                         name="company"
+                        autoComplete="organization"
                         value={formData.company}
                         onChange={handleChange}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:border-transparent outline-none"
-                        style={{ '&:focus': { '--tw-ring-color': '#2980B9' } }}
-                        onFocus={(e) => e.target.style.boxShadow = '0 0 0 2px #2980B9'}
+                        className={FIELD_CLASS_NAME}
                         placeholder="Nom de votre entreprise"
                       />
                     </div>
@@ -227,11 +260,10 @@ export default function Contact() {
                         type="tel"
                         id="phone"
                         name="phone"
+                        autoComplete="tel"
                         value={formData.phone}
                         onChange={handleChange}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:border-transparent outline-none"
-                        style={{ '&:focus': { '--tw-ring-color': '#2980B9' } }}
-                        onFocus={(e) => e.target.style.boxShadow = '0 0 0 2px #2980B9'}
+                        className={FIELD_CLASS_NAME}
                         placeholder="+33 6 12 34 56 78"
                       />
                     </div>
@@ -250,7 +282,7 @@ export default function Contact() {
                       required
                       value={formData.projectType}
                       onChange={handleChange}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
+                      className={FIELD_CLASS_NAME}
                     >
                       <option value="">Sélectionnez un type de projet</option>
                       {projectTypes.map((type, index) => (
@@ -275,23 +307,35 @@ export default function Contact() {
                       value={formData.message}
                       onChange={handleChange}
                       rows={6}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none resize-none"
+                      className={`${FIELD_CLASS_NAME} resize-none`}
                       placeholder="Décrivez votre projet, vos besoins et vos objectifs..."
                     />
                   </div>
 
+                  {status === "error" && (
+                    <div role="alert" className="flex items-start space-x-3 rounded-lg border border-ec-red/30 bg-ec-red/10 p-4 text-sm text-ec-red">
+                      <AlertCircle className="h-5 w-5 flex-shrink-0 mt-0.5" />
+                      <p>{errorMessage}</p>
+                    </div>
+                  )}
+
                   <button
                     type="submit"
-                    className="w-full font-semibold px-6 py-3 rounded-lg transition-all duration-300 hover:-translate-y-1 shadow-lg hover:shadow-xl flex items-center justify-center space-x-2"
+                    disabled={status === "submitting"}
+                    className="w-full font-semibold px-6 py-3 rounded-lg transition-all duration-300 hover:-translate-y-1 shadow-lg hover:shadow-xl flex items-center justify-center space-x-2 disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:translate-y-0"
                     style={{ backgroundColor: '#F1C40F', color: '#34495D' }}
                   >
-                    <span>Envoyer le message</span>
+                    <span>{status === "submitting" ? "Envoi en cours..." : "Envoyer le message"}</span>
                     <Send className="h-5 w-5" />
                   </button>
 
                   <p className="text-sm text-gray-500">
                     * Champs obligatoires. Vos données sont traitées de manière
-                    confidentielle.
+                    confidentielle, comme l'explique notre{" "}
+                    <Link to="/politique-de-confidentialite" className="underline hover:text-ec-dark">
+                      politique de confidentialité
+                    </Link>
+                    .
                   </p>
                 </form>
               )}

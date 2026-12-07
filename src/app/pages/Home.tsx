@@ -1,8 +1,11 @@
 import { Link } from "react-router";
 import { ArrowRight, Users, Zap, Award, TrendingUp } from "lucide-react";
-import { ImageWithFallback } from "../components/figma/ImageWithFallback";
+import { PhotoPlaceholder } from "../components/PhotoPlaceholder";
+import { usePageTitle } from "../hooks/usePageTitle";
 
 export default function Home() {
+  usePageTitle();
+
   const services = [
     {
       icon: TrendingUp,
@@ -66,11 +69,7 @@ export default function Home() {
             </div>
             <div className="relative">
               <div className="aspect-video rounded-lg overflow-hidden shadow-2xl">
-                <ImageWithFallback
-                  src="https://encrypted-tbn0.gstatic.com/licensed-image?q=tbn:ANd9GcSjsMn1gCnS5I2oYzJktdV3YwEpuDJtmOkU4qIucEx7hMtFB6uMelgHWirghh0DXk6Y7dxZgusmI3hqVrOgpunba4c&s=19"
-                  alt="Business consulting team"
-                  className="w-full h-full object-cover"
-                />
+                <PhotoPlaceholder number={1} />
               </div>
             </div>
           </div>
@@ -147,11 +146,7 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             <div className="aspect-video rounded-lg overflow-hidden shadow-xl">
-              <ImageWithFallback
-                src="https://ensem.univ-lorraine.fr/wp-content/uploads/2025/01/brabois.jpg"
-                alt="Engineering students working"
-                className="w-full h-full object-cover"
-              />
+              <PhotoPlaceholder number={2} />
             </div>
             <div>
               <p className="text-lg font-semibold mb-2 uppercase tracking-wide" style={{ color: '#F1C40F' }}>À propos de nous</p>

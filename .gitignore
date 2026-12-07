@@ -1,0 +1,16 @@
+# Dépendances installées par npm
+node_modules/
+
+# Site construit par `npm run build`
+dist/
+
+# Base SQLite des demandes de contact : données personnelles, jamais dans git
+data/
+
+# Variables d'environnement locales
+.env
+.env.*
+
+# Divers
+.DS_Store
+*.log

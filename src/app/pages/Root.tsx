@@ -1,4 +1,4 @@
-import { Outlet } from "react-router";
+import { Outlet, ScrollRestoration } from "react-router";
 import { Header } from "../components/Header";
 import { Footer } from "../components/Footer";
 
@@ -10,6 +10,8 @@ export default function Root() {
         <Outlet />
       </main>
       <Footer />
+      {/* Remonte en haut de page à chaque changement de page, et restaure la position au retour arrière. */}
+      <ScrollRestoration />
     </div>
   );
 }

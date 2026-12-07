@@ -9,8 +9,12 @@ import {
   Zap,
   CheckCircle,
 } from "lucide-react";
+import { Link } from "react-router";
+import { usePageTitle } from "../hooks/usePageTitle";
 
 export default function Services() {
+  usePageTitle("Services");
+
   const services = [
     {
       icon: Code,
@@ -190,7 +194,6 @@ export default function Services() {
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
             {process.map((item, index) => {
               const colors = ['#C03A2B', '#2980B9', '#27AE60', '#F1C40F'];
-              const bgColors = ['rgba(192, 58, 43, 0.1)', 'rgba(41, 128, 185, 0.1)', 'rgba(39, 174, 96, 0.1)', 'rgba(241, 196, 15, 0.1)'];
 
               return (
                 <div key={index} className="relative">
@@ -304,13 +307,13 @@ export default function Services() {
           <p className="text-xl text-gray-300 mb-8 leading-relaxed">
             Discutons ensemble de vos besoins et trouvons la solution adaptée.
           </p>
-          <a
-            href="/contact"
+          <Link
+            to="/contact"
             className="inline-block px-8 py-4 font-semibold rounded-lg transition-all duration-300 hover:-translate-y-1 shadow-lg hover:shadow-xl"
             style={{ backgroundColor: '#F1C40F', color: '#34495D' }}
           >
             Demander un devis
-          </a>
+          </Link>
         </div>
       </section>
     </div>

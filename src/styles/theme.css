@@ -84,6 +84,15 @@
 }
 
 @theme inline {
+  /* Couleurs de la charte ENSEM Conseil, utilisables en classes Tailwind :
+     text-ec-green, bg-ec-dark, border-ec-red, bg-ec-yellow/10 (10 % d'opacité), etc.
+     Les valeurs sont définies plus haut dans :root (--ec-red, --ec-blue, ...). */
+  --color-ec-red: var(--ec-red);
+  --color-ec-blue: var(--ec-blue);
+  --color-ec-green: var(--ec-green);
+  --color-ec-yellow: var(--ec-yellow);
+  --color-ec-dark: var(--ec-dark);
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);

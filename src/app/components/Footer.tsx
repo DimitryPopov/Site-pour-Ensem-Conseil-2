@@ -1,5 +1,21 @@
 import { Link } from "react-router";
-import { Mail, Phone, MapPin, Linkedin, Facebook, Instagram } from "lucide-react";
+import { Mail, Phone, MapPin, Linkedin, Instagram } from "lucide-react";
+import { contactDetails } from "../content/contactDetails";
+
+const quickLinks = [
+  { name: "Accueil", path: "/" },
+  { name: "Services", path: "/services" },
+  { name: "Projets", path: "/projects" },
+  { name: "À propos", path: "/about" },
+];
+
+const legalLinks = [
+  { name: "Mentions légales", path: "/mentions-legales" },
+  { name: "Politique de confidentialité", path: "/politique-de-confidentialite" },
+];
+
+const footerLinkClassName =
+  "text-gray-300 transition-all duration-300 hover:-translate-y-0.5 hover:text-ec-yellow inline-block";
 
 export function Footer() {
   return (
@@ -27,26 +43,13 @@ export function Footer() {
           <div>
             <h3 className="text-white font-semibold mb-4">Liens rapides</h3>
             <ul className="space-y-2 text-sm">
-              <li>
-                <Link to="/" className="text-gray-300 transition-all duration-300 hover:-translate-y-0.5 inline-block" style={{ '&:hover': { color: '#F1C40F' } }}>
-                  Accueil
-                </Link>
-              </li>
-              <li>
-                <Link to="/services" className="text-gray-300 transition-all duration-300 hover:-translate-y-0.5 inline-block" style={{ '&:hover': { color: '#F1C40F' } }}>
-                  Services
-                </Link>
-              </li>
-              <li>
-                <Link to="/projects" className="text-gray-300 transition-all duration-300 hover:-translate-y-0.5 inline-block" style={{ '&:hover': { color: '#F1C40F' } }}>
-                  Projets
-                </Link>
-              </li>
-              <li>
-                <Link to="/about" className="text-gray-300 transition-all duration-300 hover:-translate-y-0.5 inline-block" style={{ '&:hover': { color: '#F1C40F' } }}>
-                  À propos
-                </Link>
-              </li>
+              {quickLinks.map((link) => (
+                <li key={link.path}>
+                  <Link to={link.path} className={footerLinkClassName}>
+                    {link.name}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
@@ -56,15 +59,19 @@ export function Footer() {
             <ul className="space-y-3 text-sm">
               <li className="flex items-start space-x-3">
                 <Mail className="h-5 w-5 mt-0.5 flex-shrink-0" style={{ color: '#F1C40F' }} />
-                <span className="text-gray-300">contact@ensemconseil.fr</span>
+                <a href={`mailto:${contactDetails.email}`} className="text-gray-300 hover:text-white transition-colors">
+                  {contactDetails.email}
+                </a>
               </li>
               <li className="flex items-start space-x-3">
                 <Phone className="h-5 w-5 mt-0.5 flex-shrink-0" style={{ color: '#F1C40F' }} />
-                <span className="text-gray-300">+33 3 83 59 55 55</span>
+                <a href={contactDetails.phoneLink} className="text-gray-300 hover:text-white transition-colors">
+                  {contactDetails.phoneDisplay}
+                </a>
               </li>
               <li className="flex items-start space-x-3">
                 <MapPin className="h-5 w-5 mt-0.5 flex-shrink-0" style={{ color: '#F1C40F' }} />
-                <span className="text-gray-300">2 Avenue de la Forêt de Haye, 54500 Vandœuvre-lès-Nancy</span>
+                <span className="text-gray-300">{contactDetails.address}</span>
               </li>
             </ul>
           </div>
@@ -73,17 +80,26 @@ export function Footer() {
           <div>
             <h3 className="text-white font-semibold mb-4">Suivez-nous</h3>
             <div className="flex space-x-4">
-              <a href="https://fr.linkedin.com/company/ensem-conseil-je" target="_blank" rel="noopener noreferrer" className="text-gray-300 hover:text-white transition-all duration-300 hover:-translate-y-1">
+              <a href={contactDetails.linkedinUrl} target="_blank" rel="noopener noreferrer" aria-label="ENSEM Conseil sur LinkedIn" className="text-gray-300 hover:text-white transition-all duration-300 hover:-translate-y-1">
                 <Linkedin className="h-6 w-6" />
               </a>
-              <a href="https://www.instagram.com/ensemconseil/" target="_blank" rel="noopener noreferrer" className="text-gray-300 hover:text-white transition-all duration-300 hover:-translate-y-1">
+              <a href={contactDetails.instagramUrl} target="_blank" rel="noopener noreferrer" aria-label="ENSEM Conseil sur Instagram" className="text-gray-300 hover:text-white transition-all duration-300 hover:-translate-y-1">
                 <Instagram className="h-6 w-6" />
               </a>
             </div>
           </div>
         </div>
 
-        <div className="mt-8 pt-8 text-sm text-center" style={{ borderTop: '1px solid rgba(255, 255, 255, 0.1)' }}>
+        <div className="mt-8 pt-8 text-sm text-center space-y-3" style={{ borderTop: '1px solid rgba(255, 255, 255, 0.1)' }}>
+          <ul className="flex flex-wrap justify-center gap-x-6 gap-y-2">
+            {legalLinks.map((link) => (
+              <li key={link.path}>
+                <Link to={link.path} className="text-gray-300 hover:text-ec-yellow transition-colors">
+                  {link.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
           <p className="text-gray-300">Copyright © ENSEM Conseil {new Date().getFullYear()} - Tous droits réservés</p>
         </div>
       </div>
